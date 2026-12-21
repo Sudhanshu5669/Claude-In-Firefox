@@ -51,6 +51,10 @@ jobs:
           key: firefox-${{ runner.os }}-${{ github.run_id }}
           restore-keys: firefox-${{ runner.os }}-
 
+      # Optional for users (recordings fall back to .avi), but the gif test expects it.
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
       - name: Get a throwaway Firefox
         run: node scripts/get-firefox.mjs
 
