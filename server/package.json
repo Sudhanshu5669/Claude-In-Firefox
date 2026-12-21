@@ -1,0 +1,22 @@
+{
+  "name": "claude-in-firefox-server",
+  "version": "0.1.0",
+  "description": "MCP server for Claude in Firefox: WebSocket bridge to the Firefox extension, background tab recording, screenshots and token-lean page snapshots.",
+  "type": "module",
+  "main": "./index.mjs",
+  "scripts": {
+    "test": "node ../tests/suite.mjs",
+    "test:claude": "node ../tests/claude-e2e.mjs",
+    "bench": "node ../tests/bench.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "ws": "^8.18.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@puppeteer/browsers": "^2.10.0",
+    "puppeteer-core": "^25.0.0"
+  },
+  "license": "MIT"
+}

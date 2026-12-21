@@ -1,0 +1,22 @@
+{
+  "name": "firefox-pilot",
+  "version": "0.1.0",
+  "description": "Let Claude Code work in your own Firefox, or any Firefox fork (Zen, LibreWolf, Floorp, Waterfox), in its own tab group: an MCP server plus a browser extension with 24 tools. Unofficial.",
+  "author": {
+    "name": "Sudhanshu5669",
+    "url": "https://github.com/Sudhanshu5669"
+  },
+  "homepage": "https://github.com/Sudhanshu5669/Claude-In-Firefox#readme",
+  "repository": "https://github.com/Sudhanshu5669/Claude-In-Firefox",
+  "license": "MIT",
+  "keywords": [
+    "claude",
+    "claude-code",
+    "mcp",
+    "firefox",
+    "zen-browser",
+    "librewolf",
+    "browser-automation",
+    "webextension"
+  ]
+}

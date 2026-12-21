@@ -1,0 +1,56 @@
+{
+  "name": "claude-in-firefox",
+  "version": "0.1.0",
+  "description": "Let Claude Code work in your own Firefox, or any Firefox fork (Zen, LibreWolf, Floorp, Waterfox), in its own tab group: an MCP server plus a browser extension with 24 tools. Unofficial.",
+  "type": "module",
+  "bin": {
+    "claude-in-firefox": "bin/cli.mjs"
+  },
+  "files": [
+    "bin",
+    "dist/server.mjs",
+    "dist/claude-in-firefox.xpi",
+    "extension",
+    "skills",
+    "rules",
+    "assets",
+    "scripts/install.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:extension": "node scripts/build.mjs --extension",
+    "sign": "node scripts/build.mjs --sign",
+    "test": "npm --prefix server test",
+    "test:claude": "npm --prefix server run test:claude",
+    "test:firefox": "node scripts/get-firefox.mjs",
+    "prepack": "node scripts/build.mjs",
+    "test:noGroups": "NO_GROUPS=1 npm --prefix server test"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "mcp",
+    "firefox",
+    "zen-browser",
+    "librewolf",
+    "browser-automation",
+    "webextension"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sudhanshu5669/Claude-In-Firefox.git"
+  },
+  "homepage": "https://github.com/Sudhanshu5669/Claude-In-Firefox#readme",
+  "bugs": "https://github.com/Sudhanshu5669/Claude-In-Firefox/issues",
+  "author": "Sudhanshu5669",
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "fflate": "^0.8.2"
+  }
+}
