@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (${{ matrix.mode }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # plain: source server, native tab groups where the browser supports them
+        # no-groups: the tracked-tab fallback that forks like Zen use
+        # bundle: the dist/server.mjs bundle that actually ships
+        mode: [plain, no-groups, bundle]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm --prefix server ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Cache the test Firefox
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/claude-in-firefox-tests
+          key: firefox-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: firefox-${{ runner.os }}-
+
+      - name: Get a throwaway Firefox
+        run: node scripts/get-firefox.mjs
+
+      - name: Run the suite
+        run: |
+          case "${{ matrix.mode }}" in
+            no-groups) export NO_GROUPS=1 ;;
+            bundle) export BUNDLE=1 ;;
+          esac
+          npm test
+
+  # plugins/firefox-pilot/ and .claude-plugin/marketplace.json are generated but
+  # committed, because Claude Code installs the committed folder. Fail if they are stale.
+  generated-files:
+    name: generated files are up to date
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+
+      - run: |
+          npm ci
+          npm --prefix server ci
+
+      - run: npm run build
+
+      - name: Check that the build changed nothing
+        run: git diff --exit-code -- plugins .claude-plugin
