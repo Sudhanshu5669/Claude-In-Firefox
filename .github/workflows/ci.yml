@@ -60,7 +60,16 @@ jobs:
             no-groups) export NO_GROUPS=1 ;;
             bundle) export BUNDLE=1 ;;
           esac
-          npm test
+          set +e
+          npm test 2>&1 | tee test.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            # Surface the failures in the run summary and as an annotation.
+            { echo '### Failed checks'; echo '```'; grep -E '^(FAIL|Error|.*ERR)' test.log | head -40; echo '--- last lines ---'; tail -25 test.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            msg=$( { grep -E '^FAIL' test.log | head -15; echo '--- last lines ---'; tail -15 test.log; } | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')
+            echo "::error title=Suite failed (${{ matrix.mode }})::$msg"
+          fi
+          exit $status
 
   # plugins/firefox-pilot/ and .claude-plugin/marketplace.json are generated but
   # committed, because Claude Code installs the committed folder. Fail if they are stale.
