@@ -74,9 +74,10 @@ const prompt =
   'type "Ada Lovelace" into the full name field, choose the colour Blue, tick the newsletter checkbox, ' +
   'click "Place order", then reply with exactly the text of the confirmation heading and nothing else.';
 
+// The prompt goes on stdin: on Windows `claude.cmd` runs through a shell that does not
+// quote arguments, so a prompt with spaces and quotes would be cut at its first word.
 const args = [
   '-p',
-  prompt,
   '--mcp-config',
   mcpConfig,
   '--strict-mcp-config',
@@ -92,7 +93,8 @@ if (MODEL) args.push('--model', MODEL);
 console.log('> running claude -p ...');
 const events = [];
 let stderr = '';
-const child = spawn(process.platform === 'win32' ? 'claude.cmd' : 'claude', args, {cwd: workDir, stdio: ['ignore', 'pipe', 'pipe'], shell: process.platform === 'win32'});
+const child = spawn(process.platform === 'win32' ? 'claude.cmd' : 'claude', args, {cwd: workDir, stdio: ['pipe', 'pipe', 'pipe'], shell: process.platform === 'win32'});
+child.stdin.end(prompt);
 let buf = '';
 child.stdout.on('data', d => {
   buf += d;
